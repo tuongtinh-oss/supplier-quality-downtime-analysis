@@ -1,0 +1,25 @@
+table 'Material Type'
+
+	column 'Material Type ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Material Type ID
+
+	column 'Material Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Material Type
+
+	partition 'Material Type' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="Material Type",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"Material Type ID", "Material Type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Material Type ID", Int64.Type}, {"Material Type", type text}}),
+				    NonBlank = Table.SelectRows(Typed, each [Material Type ID] <> null)
+				in
+				    NonBlank
+

@@ -1,0 +1,2 @@
+expression DataFile = "C:\Users\TuongPC\Documents\DA-portfolio\supplier-quality-downtime-analysis\data\supplier_quality_raw.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+

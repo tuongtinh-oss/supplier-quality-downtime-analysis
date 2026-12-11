@@ -1,0 +1,24 @@
+relationship 96c15428-b56e-4fb6-a9d5-8dc50eea0311
+	fromColumn: Metrics.'Vendor ID'
+	toColumn: 'Vendor'.'Vendor ID'
+
+relationship ed4bbf64-8bdc-4afc-b5fb-0e2c49843dc3
+	fromColumn: Metrics.'Plant ID'
+	toColumn: 'Plant'.'Plant ID'
+
+relationship e8d2f0f9-d778-4a7e-9895-886306c73af9
+	fromColumn: Metrics.'Material Type ID'
+	toColumn: 'Material Type'.'Material Type ID'
+
+relationship dcfc613c-45bd-4610-a06e-128d0748d8c0
+	fromColumn: Metrics.'Defect Type ID'
+	toColumn: 'Defect Type'.'Defect Type ID'
+
+relationship 88cd5d52-dbf5-4f93-a12c-bb1567460ef8
+	fromColumn: Metrics.'Sub Category ID'
+	toColumn: 'Category'.'Sub Category ID'
+
+relationship ec5773e0-bd99-4c29-8002-c6887eb89c56
+	fromColumn: Metrics.Date
+	toColumn: Calendar.Date
+

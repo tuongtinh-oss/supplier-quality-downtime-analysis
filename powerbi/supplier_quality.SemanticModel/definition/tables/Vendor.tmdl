@@ -1,0 +1,25 @@
+table Vendor
+
+	column 'Vendor ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Vendor ID
+
+	column Vendor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vendor
+
+	partition Vendor = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="Vendor",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"Vendor ID", "Vendor"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Vendor ID", Int64.Type}, {"Vendor", type text}}),
+				    NonBlank = Table.SelectRows(Typed, each [Vendor ID] <> null)
+				in
+				    NonBlank
+

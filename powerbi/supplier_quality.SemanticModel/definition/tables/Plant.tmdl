@@ -1,0 +1,25 @@
+table Plant
+
+	column 'Plant ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Plant ID
+
+	column Plant
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Plant
+
+	partition Plant = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="Plant",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"Plant ID", "Plant"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Plant ID", Int64.Type}, {"Plant", type text}}),
+				    NonBlank = Table.SelectRows(Typed, each [Plant ID] <> null)
+				in
+				    NonBlank
+

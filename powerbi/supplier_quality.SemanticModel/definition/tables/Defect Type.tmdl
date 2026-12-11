@@ -1,0 +1,25 @@
+table 'Defect Type'
+
+	column 'Defect Type ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Defect Type ID
+
+	column 'Defect Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Defect Type
+
+	partition 'Defect Type' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="Defect Type",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Promoted, {"Defect Type ID", "Defect Type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Defect Type ID", Int64.Type}, {"Defect Type", type text}}),
+				    NonBlank = Table.SelectRows(Typed, each [Defect Type ID] <> null)
+				in
+				    NonBlank
+

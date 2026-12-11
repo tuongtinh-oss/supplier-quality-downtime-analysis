@@ -1,0 +1,99 @@
+table Metrics
+
+	measure 'Total Downtime (min)' = SUM ( Metrics[Downtime (min)] )
+		formatString: #,0
+
+	measure 'Total Defect Qty' = SUM ( Metrics[Defect Qty] )
+		formatString: #,0
+
+	measure '% Downtime' = DIVIDE ( [Total Downtime (min)], CALCULATE ( [Total Downtime (min)], ALLSELECTED ( ) ) )
+		formatString: 0.0%
+
+	measure '% Defect Qty' = DIVIDE ( [Total Defect Qty], CALCULATE ( [Total Defect Qty], ALLSELECTED ( ) ) )
+		formatString: 0.0%
+
+	measure 'Downtime LY' = CALCULATE ( [Total Downtime (min)], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+		formatString: #,0
+
+	measure 'Downtime YoY %' =
+			VAR cy = MAX ( 'Calendar'[Year] )
+			VAR cur = CALCULATE ( [Total Downtime (min)], 'Calendar'[Year] = cy )
+			VAR prev = CALCULATE ( [Total Downtime (min)], 'Calendar'[Year] = cy - 1 )
+			RETURN DIVIDE ( cur - prev, prev )
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Impact Downtime Share' = DIVIDE ( CALCULATE ( [Total Downtime (min)], 'Defect Type'[Defect Type] = "Impact" ), [Total Downtime (min)] )
+		formatString: 0.0%
+
+	measure 'Top 4 Vendor Share' =
+			VAR top4 = TOPN ( 4, VALUES ( Vendor[Vendor] ), [Total Downtime (min)] )
+			RETURN DIVIDE ( CALCULATE ( [Total Downtime (min)], top4 ), [Total Downtime (min)] )
+		formatString: 0.0%
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column 'Sub Category ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Sub Category ID
+
+	column 'Plant ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Plant ID
+
+	column 'Vendor ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Vendor ID
+
+	column 'Material ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Material ID
+
+	column 'Defect Type ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Defect Type ID
+
+	column 'Material Type ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Material Type ID
+
+	column 'Defect ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Defect ID
+
+	column 'Defect Qty'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Defect Qty
+
+	column 'Downtime (min)'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Downtime (min)
+
+	partition Metrics = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="Metrics",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Date", type date}, {"Sub Category ID", Int64.Type}, {"Plant ID", Int64.Type}, {"Vendor ID", Int64.Type}, {"Material ID", Int64.Type}, {"Defect Type ID", Int64.Type}, {"Material Type ID", Int64.Type}, {"Defect ID", Int64.Type}, {"Defect Qty", Int64.Type}, {"Downtime (min)", Int64.Type}}),
+				    // Loại 193 dòng trùng hoàn toàn (không có mã sự cố để phân biệt)
+				    NonBlank = Table.SelectRows(Typed, each [Date] <> null and [Vendor ID] <> null),
+				    Deduped = Table.Distinct(NonBlank)
+				in
+				    Deduped
+
